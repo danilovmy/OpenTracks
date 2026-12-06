@@ -84,7 +84,15 @@ public class MapActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Configuration.getInstance().load(this, PreferenceManager.getDefaultSharedPreferences(this));
-        Configuration.getInstance().setUserAgentValue(BuildConfig.APPLICATION_ID);
+        Configuration.getInstance().setUserAgentValue(BuildConfig.APPLICATION_ID + "/" + BuildConfig.VERSION_NAME);
+        // Android 10+ (scoped storage): osmdroid's default cache on external storage is not writable,
+        // then no tiles are shown. Use app-private folders instead.
+        java.io.File base = new java.io.File(getFilesDir(), "osmdroid");
+        java.io.File tiles = new java.io.File(getCacheDir(), "osmdroid-tiles");
+        base.mkdirs();
+        tiles.mkdirs();
+        Configuration.getInstance().setOsmdroidBasePath(base);
+        Configuration.getInstance().setOsmdroidTileCache(tiles);
 
         recording = getIntent().getBooleanExtra(EXTRA_RECORDING, false);
         if (recording) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
