@@ -40,11 +40,15 @@ public class LiveSender {
 
     private final Context context;
     private final String session;
-    private final String name;
+    private volatile String name;
 
     public LiveSender(@NonNull Context context, @NonNull String session, @Nullable String name) {
         this.context = context.getApplicationContext();
         this.session = session;
+        this.name = name;
+    }
+
+    public void setName(@Nullable String name) {
         this.name = name;
     }
 

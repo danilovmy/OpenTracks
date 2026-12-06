@@ -76,8 +76,8 @@ public class TrackRecordingManager implements SharedPreferences.OnSharedPreferen
         track.setId(trackId);
 
         trackStatisticsUpdater = new TrackStatisticsUpdater();
-        liveSender = new LiveSender(context, "ot-" + contentProviderUtils.getTrack(trackId).getUuid(),
-                TrackNameUtils.getTrackName(context, trackId, track.getStartTime()));
+        // Otrava: start time (and thus the name) is only known after the first TrackPoint; name is set below.
+        liveSender = new LiveSender(context, "ot-" + track.getUuid(), null);
 
         onNewTrackPoint(segmentStartTrackPoint);
 
@@ -87,6 +87,7 @@ public class TrackRecordingManager implements SharedPreferences.OnSharedPreferen
         track.setTrackStatistics(trackStatisticsUpdater.getTrackStatistics());
         track.setName(TrackNameUtils.getTrackName(context, trackId, track.getStartTime()));
         contentProviderUtils.updateTrack(track);
+        liveSender.setName(track.getName());
 
         return trackId;
     }
