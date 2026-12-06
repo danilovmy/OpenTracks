@@ -63,8 +63,8 @@ public class IntroductionActivity extends AbstractActivity {
     private static class CustomFragmentPagerAdapter extends FragmentStateAdapter {
 
         private static final List<FragmentCreator> fragmentCreators = List.of(
-                WelcomeFragment::newInstance,
-                OSMDashboardFragment::newInstance
+                WelcomeFragment::newInstance
+                // Otrava: map is built in, no need to advertise OSMDashboard.
         );
 
         public CustomFragmentPagerAdapter(@NonNull FragmentActivity fa) {

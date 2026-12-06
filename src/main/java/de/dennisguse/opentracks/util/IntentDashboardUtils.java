@@ -64,7 +64,9 @@ public class IntentDashboardUtils {
      * @param trackIds the track ids
      */
     public static void showTrackOnMap(Context context, boolean isRecording, Track.Id... trackIds) {
-        startDashboard(context, isRecording, null, null, trackIds);
+        // Otrava: use the built-in map instead of an external dashboard app.
+        if (trackIds.length == 0) return;
+        de.dennisguse.opentracks.otrava.MapActivity.start(context, isRecording, trackIds);
     }
 
     /**

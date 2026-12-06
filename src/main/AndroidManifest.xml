@@ -128,6 +128,9 @@ limitations under the License.
         </activity>
 
         <activity android:name=".AboutActivity" />
+        <activity
+            android:name=".otrava.MapActivity"
+            android:label="@string/menu_show_on_map" />
 
         <activity
             android:name=".HelpActivity"
