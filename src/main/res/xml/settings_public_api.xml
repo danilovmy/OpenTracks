@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:title="@string/settings_api_title">
 
     <Preference
@@ -22,5 +23,28 @@
         android:summaryOff="@string/settings_public_api_dashboard_enabled_summary_off"
         android:defaultValue="@bool/publicapi_dashboard_enabled_default"
         android:key="@string/publicapi_dashboard_enabled_key" />
+
+    <PreferenceCategory android:title="@string/otrava_category_title">
+
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="@string/otrava_enabled_key"
+            android:summaryOff="@string/otrava_enabled_summary_off"
+            android:summaryOn="@string/otrava_enabled_summary_on"
+            android:title="@string/otrava_enabled_title" />
+
+        <EditTextPreference
+            android:dependency="@string/otrava_enabled_key"
+            android:inputType="textUri"
+            android:key="@string/otrava_url_key"
+            android:title="@string/otrava_url_title"
+            app:useSimpleSummaryProvider="true" />
+
+        <EditTextPreference
+            android:dependency="@string/otrava_enabled_key"
+            android:key="@string/otrava_token_key"
+            android:summary="@string/otrava_token_summary"
+            android:title="@string/otrava_token_title" />
+    </PreferenceCategory>
 
 </PreferenceScreen>

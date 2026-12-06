@@ -19,6 +19,7 @@ import de.dennisguse.opentracks.data.models.ActivityType;
 import de.dennisguse.opentracks.data.models.Distance;
 import de.dennisguse.opentracks.data.models.Track;
 import de.dennisguse.opentracks.data.models.TrackPoint;
+import de.dennisguse.opentracks.otrava.LiveSender;
 import de.dennisguse.opentracks.sensors.sensorData.SensorDataSet;
 import de.dennisguse.opentracks.services.handlers.AltitudeCorrectionManager;
 import de.dennisguse.opentracks.services.handlers.TrackPointCreator;
@@ -49,6 +50,7 @@ public class TrackRecordingManager implements SharedPreferences.OnSharedPreferen
 
     private Track.Id trackId;
     private TrackStatisticsUpdater trackStatisticsUpdater;
+    private LiveSender liveSender;
 
     private TrackPoint lastTrackPoint;
     private TrackPoint lastTrackPointUIWithSpeed;
@@ -74,6 +76,8 @@ public class TrackRecordingManager implements SharedPreferences.OnSharedPreferen
         track.setId(trackId);
 
         trackStatisticsUpdater = new TrackStatisticsUpdater();
+        liveSender = new LiveSender(context, "ot-" + contentProviderUtils.getTrack(trackId).getUuid(),
+                TrackNameUtils.getTrackName(context, trackId, track.getStartTime()));
 
         onNewTrackPoint(segmentStartTrackPoint);
 
@@ -99,6 +103,7 @@ public class TrackRecordingManager implements SharedPreferences.OnSharedPreferen
         }
 
         trackStatisticsUpdater = new TrackStatisticsUpdater(track.getTrackStatistics());
+        liveSender = new LiveSender(context, "ot-" + track.getUuid(), track.getName());
         onNewTrackPoint(trackPointCreator.createSegmentStartManual());
 
         reset();
@@ -109,6 +114,10 @@ public class TrackRecordingManager implements SharedPreferences.OnSharedPreferen
     void endCurrentTrack() {
         TrackPoint segmentEnd = trackPointCreator.createSegmentEnd();
         insertTrackPoint(segmentEnd, true);
+        if (liveSender != null) {
+            liveSender.sendEnded();
+            liveSender = null;
+        }
 
         trackId = null;
         trackStatisticsUpdater = null;
@@ -251,6 +260,9 @@ public class TrackRecordingManager implements SharedPreferences.OnSharedPreferen
 
             contentProviderUtils.updateTrackStatistics(trackId, trackStatisticsUpdater.getTrackStatistics());
             lastStoredTrackPoint = trackPoint;
+            if (liveSender != null) {
+                liveSender.send(trackPoint);
+            }
             if (trackPoint.hasLocation()) {
                 lastStoredTrackPointWithLocation = lastStoredTrackPoint;
             }
