@@ -155,6 +155,14 @@ public class TrackRecordingService extends Service implements TrackPointCreator.
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        // Otrava: call startForeground() right away. Upstream only calls it later in startSensors(),
+        // after the service is bound; on slow devices (seen on Huawei / Android 10) that can take longer than
+        // the system allows after startForegroundService() and the app crashes with RemoteServiceException.
+        try {
+            ServiceCompat.startForeground(this, TrackRecordingServiceNotificationManager.NOTIFICATION_ID, notificationManager.setGPSonlyStarted(this), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION + ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
+        } catch (RuntimeException e) {
+            Log.e(TAG, "Could not start foreground", e);
+        }
         return START_STICKY;
     }
 
