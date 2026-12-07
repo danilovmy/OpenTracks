@@ -74,7 +74,12 @@ public class GitHubSink {
      */
     @Nullable
     public static GitHubSink create(@NonNull Context context, @NonNull Track track) {
-        Context app = context.getApplicationContext();
+        return fromPrefs(context.getApplicationContext(), track);
+    }
+
+    /** track == null: a client for sync only, no live uploads. */
+    @Nullable
+    private static GitHubSink fromPrefs(Context app, @Nullable Track track) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(app);
         if (!prefs.getBoolean(app.getString(R.string.otrava_gh_enabled_key), false)) return null;
         String repo = prefs.getString(app.getString(R.string.otrava_gh_repo_key), "").trim();
@@ -93,14 +98,19 @@ public class GitHubSink {
         return new GitHubSink(app, track, repo, branch, token, Math.max(MIN_INTERVAL_S, interval));
     }
 
-    private GitHubSink(Context context, Track track, String repo, String branch, String token, int intervalS) {
+    private GitHubSink(Context context, @Nullable Track track, String repo, String branch, String token, int intervalS) {
         this.context = context;
-        this.id = track.getUuid().toString();
-        this.name = track.getName();
         this.repo = repo;
         this.branch = branch;
         this.token = token;
         this.intervalS = intervalS;
+        if (track == null) {
+            this.id = "";
+            executor.shutdown();
+            return;
+        }
+        this.id = track.getUuid().toString();
+        this.name = track.getName();
         if (track.getStartTime() != null) startMs = track.getStartTime().toInstant().toEpochMilli();
 
         // Continue chunk numbering when an interrupted recording is resumed.
@@ -196,8 +206,20 @@ public class GitHubSink {
         if (track == null) return;
         if (track.getName() != null) name = track.getName();
 
+        List<JSONObject> added = new ArrayList<>();
+        added.add(uploadTrack(cpu, track, "finished"));
+        mergeIndex(added);
+
+        JSONObject active = activeJson("finished");
+        active.put("file", "tracks/" + id + ".json");
+        putJson("live/active.json", active, "otrava: finished " + shortId());
+    }
+
+    /** Uploads tracks/&lt;uuid&gt;.json with all points; returns the summary for the index. */
+    private JSONObject uploadTrack(ContentProviderUtils cpu, Track track, String what) throws Exception {
+        String uuid = track.getUuid().toString();
         JSONArray points = new JSONArray();
-        try (TrackPointIterator it = cpu.getTrackPointLocationIterator(trackId, null)) {
+        try (TrackPointIterator it = cpu.getTrackPointLocationIterator(track.getId(), null)) {
             while (it.hasNext()) {
                 JSONObject s = LiveSender.toSample(it.next());
                 if (s.length() > 1) points.put(s);
@@ -206,29 +228,65 @@ public class GitHubSink {
         JSONObject summary = summary(track);
         JSONObject full = new JSONObject(summary.toString());
         full.put("points", points);
-        putJson("tracks/" + id + ".json", full, "otrava: track " + shortId() + " finished");
+        putJson("tracks/" + uuid + ".json", full, "otrava: track " + uuid.substring(0, 8) + " " + what);
+        return summary;
+    }
 
-        // Index: newest first, replace an existing entry of the same track.
+    /** Adds/replaces entries in tracks/index.json (one commit), newest first. */
+    private void mergeIndex(List<JSONObject> added) throws Exception {
+        if (added.isEmpty()) return;
         Remote index = get("tracks/index.json");
         JSONArray old = index != null ? new JSONArray(index.content) : new JSONArray();
-        JSONArray list = new JSONArray().put(summary);
+        java.util.Map<String, JSONObject> byId = new java.util.LinkedHashMap<>();
         for (int i = 0; i < old.length(); i++) {
             JSONObject e = old.optJSONObject(i);
-            if (e != null && !id.equals(e.optString("id"))) list.put(e);
+            if (e != null) byId.put(e.optString("id"), e);
         }
-        put("tracks/index.json", list.toString(1), index != null ? index.sha : null, "otrava: index + " + shortId());
+        for (JSONObject e : added) byId.put(e.optString("id"), e);
+        List<JSONObject> all = new ArrayList<>(byId.values());
+        all.sort((x, y) -> Long.compare(y.optLong("start"), x.optLong("start")));
+        put("tracks/index.json", new JSONArray(all).toString(1), index != null ? index.sha : null,
+                "otrava: index (" + added.size() + " added)");
+    }
 
-        JSONObject active = activeJson("finished");
-        active.put("file", "tracks/" + id + ".json");
-        putJson("live/active.json", active, "otrava: finished " + shortId());
+    /**
+     * Sync: uploads every saved track (also imported ones) that is not yet in tracks/index.json.
+     * Blocking: call from a background thread.
+     *
+     * @return number of uploaded tracks, or -1 if the GitHub sink is not configured.
+     */
+    public static int syncSaved(@NonNull Context context, @Nullable Track.Id skip) throws Exception {
+        Context app = context.getApplicationContext();
+        GitHubSink c = fromPrefs(app, null);
+        if (c == null) return -1;
+        java.util.Set<String> have = new java.util.HashSet<>();
+        Remote index = c.get("tracks/index.json");
+        if (index != null) {
+            JSONArray arr = new JSONArray(index.content);
+            for (int i = 0; i < arr.length(); i++) have.add(arr.getJSONObject(i).optString("id"));
+        }
+        ContentProviderUtils cpu = new ContentProviderUtils(app);
+        List<JSONObject> added = new ArrayList<>();
+        try {
+            for (Track track : cpu.getTracks()) {
+                if (track.getId().equals(skip) || have.contains(track.getUuid().toString())) continue;
+                added.add(c.uploadTrack(cpu, track, "synced"));
+                Thread.sleep(1000); // stay far below GitHub's secondary rate limits
+            }
+        } finally {
+            c.mergeIndex(added); // also when stopped by an error: keep what is uploaded
+        }
+        return added.size();
     }
 
     private JSONObject summary(Track track) throws JSONException {
+        String uuid = track.getUuid().toString();
         JSONObject o = new JSONObject();
-        o.put("id", id);
-        if (name != null) o.put("name", name);
+        o.put("id", uuid);
+        String n = track.getName() != null ? track.getName() : (uuid.equals(id) ? name : null);
+        if (n != null) o.put("name", n);
         if (track.getActivityTypeLocalized() != null) o.put("activity", track.getActivityTypeLocalized());
-        o.put("file", "tracks/" + id + ".json");
+        o.put("file", "tracks/" + uuid + ".json");
         TrackStatistics st = track.getTrackStatistics();
         if (st != null) {
             if (st.getStartTime() != null) o.put("start", st.getStartTime().toEpochMilli());

@@ -66,6 +66,7 @@ Settings -> Public API:
 - **Otrava live server**: URL of `server.js` + token (`INGEST_TOKEN`).
 - **Otrava GitHub sink**: repository `owner/name`, branch (default `data`, must exist), token, interval (s, min. 10).
   Token: GitHub -> Settings -> Developer settings -> Fine-grained tokens -> only this repository -> *Contents: Read and write*.
+- **Otrava sync -> Sync saved tracks now**: uploads saved and imported tracks that are missing on the server and/or in the GitHub repo (whatever is enabled). The track being recorded is skipped. Server needs the `check`/`replace` support of `server.js` from 2026-12-07.
 
 ### GitHub data layout (branch `data`)
 

@@ -16,11 +16,16 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 import de.dennisguse.opentracks.R;
+import de.dennisguse.opentracks.data.ContentProviderUtils;
+import de.dennisguse.opentracks.data.TrackPointIterator;
+import de.dennisguse.opentracks.data.models.Track;
 import de.dennisguse.opentracks.data.models.TrackPoint;
 
 /**
@@ -125,5 +130,76 @@ public class LiveSender {
                 if (connection != null) connection.disconnect();
             }
         });
+    }
+
+    /**
+     * Sync: uploads every saved track (also imported ones) that the server does not have completely.
+     * Blocking: call from a background thread.
+     *
+     * @return number of uploaded tracks, or -1 if the live server is not configured.
+     */
+    public static int syncSaved(@NonNull Context context, @Nullable Track.Id skip) throws Exception {
+        Context app = context.getApplicationContext();
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(app);
+        if (!prefs.getBoolean(app.getString(R.string.otrava_enabled_key), false)) return -1;
+        String baseUrl = prefs.getString(app.getString(R.string.otrava_url_key), "").trim();
+        String token = prefs.getString(app.getString(R.string.otrava_token_key), "").trim();
+        if (baseUrl.isEmpty()) return -1;
+        if (baseUrl.endsWith("/")) baseUrl = baseUrl.substring(0, baseUrl.length() - 1);
+        String endpoint = baseUrl + "/api/ingest";
+
+        ContentProviderUtils cpu = new ContentProviderUtils(app);
+        int uploaded = 0;
+        for (Track track : cpu.getTracks()) {
+            if (track.getId().equals(skip)) continue;
+            String session = "ot-" + track.getUuid();
+            List<JSONObject> samples = new ArrayList<>();
+            try (TrackPointIterator it = cpu.getTrackPointLocationIterator(track.getId(), null)) {
+                while (it.hasNext()) {
+                    JSONObject o = toSample(it.next());
+                    if (o.length() > 1) samples.add(o);
+                }
+            }
+            if (samples.isEmpty()) continue;
+
+            JSONObject have = postSync(endpoint, token, new JSONObject().put("session", session).put("check", true));
+            if (have.optBoolean("exists") && have.optBoolean("ended") && have.optInt("count") >= samples.size()) continue;
+
+            for (int from = 0; from < samples.size(); from += 4000) { // server takes max 5000 per request
+                int to = Math.min(samples.size(), from + 4000);
+                JSONObject body = new JSONObject();
+                body.put("session", session);
+                body.put("device", "opentracks");
+                if (track.getName() != null) body.put("name", track.getName());
+                body.put("samples", new JSONArray(samples.subList(from, to)));
+                if (from == 0) body.put("replace", true);
+                if (to == samples.size()) body.put("ended", true);
+                postSync(endpoint, token, body);
+            }
+            uploaded++;
+        }
+        return uploaded;
+    }
+
+    private static JSONObject postSync(String endpoint, String token, JSONObject body) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(endpoint).openConnection();
+        try {
+            c.setConnectTimeout(15000);
+            c.setReadTimeout(30000);
+            c.setRequestMethod("POST");
+            c.setDoOutput(true);
+            c.setRequestProperty("Content-Type", "application/json");
+            c.setRequestProperty("Authorization", "Bearer " + token);
+            try (OutputStream out = c.getOutputStream()) {
+                out.write(body.toString().getBytes(StandardCharsets.UTF_8));
+            }
+            int code = c.getResponseCode();
+            if (code != 200) throw new Exception("Server answered " + code);
+            try (java.util.Scanner sc = new java.util.Scanner(c.getInputStream(), "UTF-8").useDelimiter("\\A")) {
+                return new JSONObject(sc.hasNext() ? sc.next() : "{}");
+            }
+        } finally {
+            c.disconnect();
+        }
     }
 }

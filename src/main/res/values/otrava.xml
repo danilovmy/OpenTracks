@@ -27,4 +27,10 @@
     <string name="otrava_gh_token_title" translatable="false">GitHub token</string>
     <string name="otrava_gh_token_summary" translatable="false">Fine-grained token with Contents: read and write, only for this repository</string>
     <string name="otrava_gh_interval_title" translatable="false">Upload interval, seconds (min. 10)</string>
+
+    <string name="otrava_sync_key" translatable="false">otravaSync</string>
+    <string name="otrava_sync_category_title" translatable="false">Otrava sync</string>
+    <string name="otrava_sync_title" translatable="false">Sync saved tracks now</string>
+    <string name="otrava_sync_summary" translatable="false">Uploads saved and imported tracks that are missing on the live server and/or in the GitHub repository (whatever is enabled above).</string>
+    <string name="otrava_sync_running" translatable="false">Syncing…</string>
 </resources>

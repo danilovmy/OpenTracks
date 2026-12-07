@@ -84,4 +84,12 @@
             app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="@string/otrava_sync_category_title">
+        <Preference
+            android:key="@string/otrava_sync_key"
+            android:persistent="false"
+            android:summary="@string/otrava_sync_summary"
+            android:title="@string/otrava_sync_title" />
+    </PreferenceCategory>
+
 </PreferenceScreen>
