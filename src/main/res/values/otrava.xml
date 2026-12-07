@@ -23,7 +23,7 @@
     <string name="otrava_gh_enabled_summary_on" translatable="false">While recording, new points are committed to the repository every few seconds; the finished track is saved as tracks/&lt;id&gt;.json.</string>
     <string name="otrava_gh_enabled_summary_off" translatable="false">Nothing is uploaded to GitHub.</string>
     <string name="otrava_gh_repo_title" translatable="false">Repository (owner/name)</string>
-    <string name="otrava_gh_branch_title" translatable="false">Branch (must exist)</string>
+    <string name="otrava_gh_branch_title" translatable="false">Branch (created automatically if missing)</string>
     <string name="otrava_gh_token_title" translatable="false">GitHub token</string>
     <string name="otrava_gh_token_summary" translatable="false">Fine-grained token with Contents: read and write, only for this repository</string>
     <string name="otrava_gh_interval_title" translatable="false">Upload interval, seconds (min. 10)</string>

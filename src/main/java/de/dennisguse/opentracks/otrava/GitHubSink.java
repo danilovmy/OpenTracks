@@ -172,6 +172,7 @@ public class GitHubSink {
         try {
             if (System.currentTimeMillis() < backoffUntilMs) return;
             if (!announced) {
+                ensureBranch();
                 putJson("live/active.json", activeJson("recording"), "otrava: recording " + shortId());
                 announced = true;
             }
@@ -259,6 +260,7 @@ public class GitHubSink {
         Context app = context.getApplicationContext();
         GitHubSink c = fromPrefs(app, null);
         if (c == null) return -1;
+        c.ensureBranch();
         java.util.Set<String> have = new java.util.HashSet<>();
         Remote index = c.get("tracks/index.json");
         if (index != null) {
@@ -331,6 +333,52 @@ public class GitHubSink {
     }
 
     private static class RateLimitException extends Exception {
+    }
+
+    private boolean branchChecked = false;
+
+    /** Creates the data branch from the default branch if it does not exist yet (fresh fork / new repo). */
+    private void ensureBranch() throws Exception {
+        if (branchChecked) return;
+        String base = "https://api.github.com/repos/" + repo;
+        HttpURLConnection c = open(base + "/branches/" + branch, "GET");
+        int code;
+        try {
+            code = c.getResponseCode();
+            checkRateLimit(c, code);
+        } finally {
+            c.disconnect();
+        }
+        if (code == 404) {
+            c = open(base, "GET");
+            String sha;
+            try {
+                if (c.getResponseCode() != 200) throw new Exception("repo " + repo + " -> " + c.getResponseCode());
+                String def = new JSONObject(read(c.getInputStream())).getString("default_branch");
+                c.disconnect();
+                c = open(base + "/git/ref/heads/" + def, "GET");
+                if (c.getResponseCode() != 200) throw new Exception("ref " + def + " -> " + c.getResponseCode());
+                sha = new JSONObject(read(c.getInputStream())).getJSONObject("object").getString("sha");
+            } finally {
+                c.disconnect();
+            }
+            c = open(base + "/git/refs", "POST");
+            try {
+                c.setDoOutput(true);
+                c.setRequestProperty("Content-Type", "application/json");
+                try (OutputStream out = c.getOutputStream()) {
+                    out.write(new JSONObject().put("ref", "refs/heads/" + branch).put("sha", sha).toString().getBytes(StandardCharsets.UTF_8));
+                }
+                int created = c.getResponseCode();
+                if (created != 201 && created != 422) throw new Exception("create branch " + branch + " -> " + created);
+                Log.i(TAG, "Created branch " + branch);
+            } finally {
+                c.disconnect();
+            }
+        } else if (code != 200) {
+            throw new Exception("branch " + branch + " -> " + code);
+        }
+        branchChecked = true;
     }
 
     private String api(String path) {

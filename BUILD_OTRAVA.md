@@ -59,12 +59,16 @@ Install on a phone: `adb install -r <apk>` or copy the file and open it (allow "
 - Sandboxed agents without access to the system temp folder: set
   `JAVA_TOOL_OPTIONS="-Djava.io.tmpdir=<writable dir> -Djdk.net.unixdomain.tmpdir=<writable dir>"`.
 
+## Your own live pages on GitHub Pages
+
+Step-by-step (fork, Pages, token, app settings): https://github.com/danilovmy/otrava/blob/main/SETUP.md
+
 ## Using the app
 
 Settings -> Public API:
 
 - **Otrava live server**: URL of `server.js` + token (`INGEST_TOKEN`).
-- **Otrava GitHub sink**: repository `owner/name`, branch (default `data`, must exist), token, interval (s, min. 10).
+- **Otrava GitHub sink**: repository `owner/name`, branch (default `data`, created automatically from the default branch if missing), token, interval (s, min. 10).
   Token: GitHub -> Settings -> Developer settings -> Fine-grained tokens -> only this repository -> *Contents: Read and write*.
 - **Otrava sync -> Sync saved tracks now**: uploads saved and imported tracks that are missing on the server and/or in the GitHub repo (whatever is enabled). The track being recorded is skipped. Server needs the `check`/`replace` support of `server.js` from 2026-12-07.
 
