@@ -74,7 +74,13 @@ public class GitHubSink {
      */
     @Nullable
     public static GitHubSink create(@NonNull Context context, @NonNull Track track) {
-        return fromPrefs(context.getApplicationContext(), track);
+        // Never break recording because of the optional upload.
+        try {
+            return fromPrefs(context.getApplicationContext(), track);
+        } catch (Exception e) {
+            Log.e(TAG, "GitHub sink disabled for this track", e);
+            return null;
+        }
     }
 
     /** track == null: a client for sync only, no live uploads. */
@@ -111,7 +117,9 @@ public class GitHubSink {
         }
         this.id = track.getUuid().toString();
         this.name = track.getName();
-        if (track.getStartTime() != null) startMs = track.getStartTime().toInstant().toEpochMilli();
+        // A new track has no start time before its first TrackPoint: Track.getStartTime() throws then.
+        TrackStatistics st = track.getTrackStatistics();
+        if (st != null && st.getStartTime() != null) startMs = st.getStartTime().toEpochMilli();
 
         // Continue chunk numbering when an interrupted recording is resumed.
         String saved = PreferenceManager.getDefaultSharedPreferences(context).getString(SEQ_KEY, "");
@@ -147,6 +155,7 @@ public class GitHubSink {
      * Uploads the rest, the finished track and the index; then stops.
      */
     public void sendEnded(@NonNull Track.Id trackId) {
+        if (executor.isShutdown()) return;
         executor.execute(() -> {
             try {
                 backoffUntilMs = 0;
@@ -164,6 +173,7 @@ public class GitHubSink {
      * Uploads what is pending and stops, without marking the track as finished.
      */
     public void close() {
+        if (executor.isShutdown()) return;
         executor.execute(this::tick);
         executor.shutdown();
     }
