@@ -76,6 +76,6 @@ Settings -> Public API:
 | `tracks/<id>.json` | finished track: summary + all points |
 | `tracks/index.json` | list of finished tracks (summary only), newest first |
 
-`id` = OpenTracks track UUID. The viewer `active_tracks.html` reads `live/active.json`, loads all chunks and then probes for chunk n+1 every 5 s.
+`id` = OpenTracks track UUID. The viewer `active_tracks.html` (https://github.com/danilovmy/otrava) asks the GitHub API once a minute for the latest commit SHA of the branch (conditional request, 304 does not count against the 60 req/h limit) and then reads `live/active.json` and the chunks from `raw.githubusercontent.com/<repo>/<sha>/...`. Reading by branch name does not work: raw.githubusercontent.com caches a path (also a 404) for minutes and ignores query strings.
 
 GitHub limits: about 500 content-creating requests per hour per token, so one commit every 15 s (240/h) is safe; below 10 s is not allowed by the app.
