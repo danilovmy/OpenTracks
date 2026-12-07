@@ -52,6 +52,7 @@ public class ImportService extends JobIntentService {
         ArrayList<Track.Id> trackIds = new ArrayList<>();
 
         String fileExtension = FileUtils.getExtension(file);
+        if (fileExtension != null) fileExtension = fileExtension.toLowerCase(java.util.Locale.ROOT); // Otrava: also .GPX/.KMZ
         try {
             Distance maxRecordingDistance = PreferencesUtils.getMaxRecordingDistance();
             boolean preventReimport = PreferencesUtils.getPreventReimportTracks();

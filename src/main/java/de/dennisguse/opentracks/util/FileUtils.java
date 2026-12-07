@@ -231,6 +231,14 @@ public class FileUtils {
         }
     }
 
+    /** Otrava: extensions the importer understands (gpx, kml, kmz), case-insensitive. */
+    public static boolean isImportableTrackFile(DocumentFile file) {
+        String ext = getExtension(file);
+        if (ext == null) return false;
+        ext = ext.toLowerCase(java.util.Locale.ROOT);
+        return ext.equals("gpx") || ext.equals("kml") || ext.equals("kmz");
+    }
+
     public static ArrayList<DocumentFile> getFiles(DocumentFile file) {
         ArrayList<DocumentFile> files = new ArrayList<>();
 
@@ -241,7 +249,8 @@ public class FileUtils {
 
         for (DocumentFile candidate : file.listFiles()) {
             if (!candidate.isDirectory()) {
-                files.add(candidate);
+                // Otrava: in a folder (e.g. Downloads) only take track files, skip PDFs, APKs, pictures…
+                if (isImportableTrackFile(candidate)) files.add(candidate);
             } else {
                 files.addAll(getFiles(candidate));
             }
