@@ -11,4 +11,20 @@
     <string name="otrava_url_title" translatable="false">Server URL (e.g. http://192.168.1.10:8080)</string>
     <string name="otrava_token_title" translatable="false">Token (INGEST_TOKEN)</string>
     <string name="otrava_token_summary" translatable="false">Must match INGEST_TOKEN of server.js</string>
+
+    <string name="otrava_gh_enabled_key" translatable="false">otravaGhEnabled</string>
+    <string name="otrava_gh_repo_key" translatable="false">otravaGhRepo</string>
+    <string name="otrava_gh_branch_key" translatable="false">otravaGhBranch</string>
+    <string name="otrava_gh_token_key" translatable="false">otravaGhToken</string>
+    <string name="otrava_gh_interval_key" translatable="false">otravaGhInterval</string>
+
+    <string name="otrava_gh_category_title" translatable="false">Otrava GitHub sink</string>
+    <string name="otrava_gh_enabled_title" translatable="false">Upload track to GitHub repository</string>
+    <string name="otrava_gh_enabled_summary_on" translatable="false">While recording, new points are committed to the repository every few seconds; the finished track is saved as tracks/&lt;id&gt;.json.</string>
+    <string name="otrava_gh_enabled_summary_off" translatable="false">Nothing is uploaded to GitHub.</string>
+    <string name="otrava_gh_repo_title" translatable="false">Repository (owner/name)</string>
+    <string name="otrava_gh_branch_title" translatable="false">Branch (must exist)</string>
+    <string name="otrava_gh_token_title" translatable="false">GitHub token</string>
+    <string name="otrava_gh_token_summary" translatable="false">Fine-grained token with Contents: read and write, only for this repository</string>
+    <string name="otrava_gh_interval_title" translatable="false">Upload interval, seconds (min. 10)</string>
 </resources>

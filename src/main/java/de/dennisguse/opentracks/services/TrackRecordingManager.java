@@ -19,6 +19,7 @@ import de.dennisguse.opentracks.data.models.ActivityType;
 import de.dennisguse.opentracks.data.models.Distance;
 import de.dennisguse.opentracks.data.models.Track;
 import de.dennisguse.opentracks.data.models.TrackPoint;
+import de.dennisguse.opentracks.otrava.GitHubSink;
 import de.dennisguse.opentracks.otrava.LiveSender;
 import de.dennisguse.opentracks.sensors.sensorData.SensorDataSet;
 import de.dennisguse.opentracks.services.handlers.AltitudeCorrectionManager;
@@ -51,6 +52,7 @@ public class TrackRecordingManager implements SharedPreferences.OnSharedPreferen
     private Track.Id trackId;
     private TrackStatisticsUpdater trackStatisticsUpdater;
     private LiveSender liveSender;
+    private GitHubSink gitHubSink;
 
     private TrackPoint lastTrackPoint;
     private TrackPoint lastTrackPointUIWithSpeed;
@@ -78,6 +80,7 @@ public class TrackRecordingManager implements SharedPreferences.OnSharedPreferen
         trackStatisticsUpdater = new TrackStatisticsUpdater();
         // Otrava: start time (and thus the name) is only known after the first TrackPoint; name is set below.
         liveSender = new LiveSender(context, "ot-" + track.getUuid(), null);
+        gitHubSink = GitHubSink.create(context, track);
 
         onNewTrackPoint(segmentStartTrackPoint);
 
@@ -88,6 +91,7 @@ public class TrackRecordingManager implements SharedPreferences.OnSharedPreferen
         track.setName(TrackNameUtils.getTrackName(context, trackId, track.getStartTime()));
         contentProviderUtils.updateTrack(track);
         liveSender.setName(track.getName());
+        if (gitHubSink != null) gitHubSink.setName(track.getName());
 
         return trackId;
     }
@@ -105,6 +109,8 @@ public class TrackRecordingManager implements SharedPreferences.OnSharedPreferen
 
         trackStatisticsUpdater = new TrackStatisticsUpdater(track.getTrackStatistics());
         liveSender = new LiveSender(context, "ot-" + track.getUuid(), track.getName());
+        if (gitHubSink != null) gitHubSink.close();
+        gitHubSink = GitHubSink.create(context, track);
         onNewTrackPoint(trackPointCreator.createSegmentStartManual());
 
         reset();
@@ -118,6 +124,10 @@ public class TrackRecordingManager implements SharedPreferences.OnSharedPreferen
         if (liveSender != null) {
             liveSender.sendEnded();
             liveSender = null;
+        }
+        if (gitHubSink != null) {
+            gitHubSink.sendEnded(trackId);
+            gitHubSink = null;
         }
 
         trackId = null;
@@ -263,6 +273,9 @@ public class TrackRecordingManager implements SharedPreferences.OnSharedPreferen
             lastStoredTrackPoint = trackPoint;
             if (liveSender != null) {
                 liveSender.send(trackPoint);
+            }
+            if (gitHubSink != null) {
+                gitHubSink.send(trackPoint);
             }
             if (trackPoint.hasLocation()) {
                 lastStoredTrackPointWithLocation = lastStoredTrackPoint;

@@ -47,4 +47,41 @@
             android:title="@string/otrava_token_title" />
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="@string/otrava_gh_category_title">
+
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="@string/otrava_gh_enabled_key"
+            android:summaryOff="@string/otrava_gh_enabled_summary_off"
+            android:summaryOn="@string/otrava_gh_enabled_summary_on"
+            android:title="@string/otrava_gh_enabled_title" />
+
+        <EditTextPreference
+            android:dependency="@string/otrava_gh_enabled_key"
+            android:key="@string/otrava_gh_repo_key"
+            android:title="@string/otrava_gh_repo_title"
+            app:useSimpleSummaryProvider="true" />
+
+        <EditTextPreference
+            android:defaultValue="data"
+            android:dependency="@string/otrava_gh_enabled_key"
+            android:key="@string/otrava_gh_branch_key"
+            android:title="@string/otrava_gh_branch_title"
+            app:useSimpleSummaryProvider="true" />
+
+        <EditTextPreference
+            android:dependency="@string/otrava_gh_enabled_key"
+            android:key="@string/otrava_gh_token_key"
+            android:summary="@string/otrava_gh_token_summary"
+            android:title="@string/otrava_gh_token_title" />
+
+        <EditTextPreference
+            android:defaultValue="15"
+            android:dependency="@string/otrava_gh_enabled_key"
+            android:inputType="number"
+            android:key="@string/otrava_gh_interval_key"
+            android:title="@string/otrava_gh_interval_title"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
 </PreferenceScreen>
