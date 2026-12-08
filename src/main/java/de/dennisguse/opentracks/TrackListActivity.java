@@ -288,16 +288,6 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
             return true;
         }
 
-        if (item.getItemId() == R.id.track_list_help) {
-            startActivity(IntentUtils.newIntent(this, HelpActivity.class));
-            return true;
-        }
-
-        if (item.getItemId() == R.id.track_list_about) {
-            startActivity(IntentUtils.newIntent(this, AboutActivity.class));
-            return true;
-        }
-
         return super.onOptionsItemSelected(item);
     }
 

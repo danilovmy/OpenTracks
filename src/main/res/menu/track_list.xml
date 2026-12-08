@@ -19,20 +19,12 @@ limitations under the License.
         android:id="@+id/track_list_markers"
         android:icon="@drawable/ic_marker_show_24dp"
         android:title="@string/menu_markers"
-        app:showAsAction="ifRoom" />
+        app:showAsAction="always" />
     <item
         android:id="@+id/track_list_settings"
         android:icon="@drawable/ic_settings_24dp"
         android:title="@string/menu_settings"
-        app:showAsAction="ifRoom" />
-    <item
-        android:id="@+id/track_list_help"
-        android:icon="@drawable/ic_help_24dp"
-        android:title="@string/menu_help" />
-
-    <item
-        android:id="@+id/track_list_about"
-        android:icon="@drawable/ic_baseline_info_24"
-        android:title="@string/about_preference_title" />
+        app:showAsAction="always" />
+    <!-- Otrava: no overflow (three dots) menu; Help and About are in Settings -->
 
 </menu>

@@ -56,4 +56,17 @@
         android:summary="@string/settings_reset_summary"
         android:title="@string/settings_all_reset" />
 
+    <!-- Otrava: moved here from the main screen's three-dots menu -->
+    <Preference
+        android:icon="@drawable/ic_help_24dp"
+        android:key="otravaHelp"
+        android:persistent="false"
+        android:title="@string/menu_help" />
+
+    <Preference
+        android:icon="@drawable/ic_baseline_info_24"
+        android:key="otravaAbout"
+        android:persistent="false"
+        android:title="@string/about_preference_title" />
+
 </PreferenceScreen>

@@ -15,6 +15,16 @@ public class MainSettingsFragment extends PreferenceFragmentCompat {
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         addPreferencesFromResource(R.xml.settings);
 
+        // Otrava: Help and About, formerly in the main screen's three-dots menu
+        findPreference("otravaHelp").setOnPreferenceClickListener(p -> {
+            startActivity(new android.content.Intent(requireContext(), de.dennisguse.opentracks.HelpActivity.class));
+            return true;
+        });
+        findPreference("otravaAbout").setOnPreferenceClickListener(p -> {
+            startActivity(new android.content.Intent(requireContext(), de.dennisguse.opentracks.AboutActivity.class));
+            return true;
+        });
+
         findPreference(getString(R.string.settings_defaults_key)).setOnPreferenceClickListener(preference -> {
             ((SettingsActivity) getActivity()).openScreen(getString(R.string.settings_defaults_key));
             return true;
