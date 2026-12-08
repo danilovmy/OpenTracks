@@ -66,6 +66,7 @@ limitations under the License.
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/sensor_start_button"
+            android:visibility="gone"
             style="@style/Widget.Material3.Button.IconButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

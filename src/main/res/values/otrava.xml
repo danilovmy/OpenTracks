@@ -33,4 +33,9 @@
     <string name="otrava_sync_title" translatable="false">Sync saved tracks now</string>
     <string name="otrava_sync_summary" translatable="false">Uploads saved and imported tracks that are missing on the live server and/or in the GitHub repository (whatever is enabled above).</string>
     <string name="otrava_sync_running" translatable="false">Syncing…</string>
+
+    <string name="otrava_use_gps_key" translatable="false">otravaUseGps</string>
+    <string name="otrava_use_gps_title" translatable="false">Use GPS</string>
+    <string name="otrava_use_gps_summary_on" translatable="false">Position is recorded.</string>
+    <string name="otrava_use_gps_summary_off" translatable="false">GPS is off: only sensors (e.g. heart rate) are recorded, no map, no distance.</string>
 </resources>

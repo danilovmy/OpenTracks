@@ -4,6 +4,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:title="@string/settings_recording_title">
 
+    <!-- Otrava: GPS on/off lives here instead of the easy-to-hit button on the main screen -->
+    <SwitchPreferenceCompat
+        android:defaultValue="true"
+        android:key="@string/otrava_use_gps_key"
+        android:summaryOff="@string/otrava_use_gps_summary_off"
+        android:summaryOn="@string/otrava_use_gps_summary_on"
+        android:title="@string/otrava_use_gps_title" />
+
     <ListPreference
         android:defaultValue="@string/recording_distance_interval_default"
         android:entryValues="@array/recording_distance_interval_values"

@@ -155,6 +155,12 @@ public class GpsManager implements SensorConnector, LocationListenerCompat, GpsS
     }
 
     private void registerLocationListener() {
+        // Otrava: GPS can be switched off in Settings > Recording (e.g. treadmill: heart rate only). Default: on.
+        if (!androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+                .getBoolean(context.getString(R.string.otrava_use_gps_key), true)) {
+            Log.i(TAG, "GPS disabled in settings");
+            return;
+        }
         if (!LocationManagerCompat.hasProvider(locationManager, LOCATION_PROVIDER)) {
             Log.e(TAG, "Device doesn't have GPS.");
             return;

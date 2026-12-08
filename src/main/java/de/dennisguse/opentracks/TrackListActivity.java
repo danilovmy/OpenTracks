@@ -347,7 +347,8 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
     //TODO Check if if can be avoided to call this outside of onGpsStatusChanged()
     private void updateGpsMenuItem(boolean isGpsStarted, boolean isRecording) {
         MaterialButton startGpsMenuItem = viewBinding.sensorStartButton;
-        startGpsMenuItem.setVisibility(!isRecording ? View.VISIBLE : View.INVISIBLE);
+        // Otrava: button hidden; it was easy to switch GPS off by accident. GPS on/off: Settings > Recording.
+        startGpsMenuItem.setVisibility(View.GONE);
         if (!isRecording) {
             startGpsMenuItem.setIcon(AppCompatResources.getDrawable(this, isGpsStarted ? gpsStatusValue.icon : R.drawable.ic_gps_off_24dp));
             if (startGpsMenuItem.getIcon() instanceof AnimatedVectorDrawable animatedVectorDrawable) {
