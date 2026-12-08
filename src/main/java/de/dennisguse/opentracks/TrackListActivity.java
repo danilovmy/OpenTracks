@@ -184,16 +184,11 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
                 return;
             }
 
-            // Not Recording -> Recording
-            Log.i(TAG, "Starting recording");
-            updateGpsMenuItem(false, true);
-            startSensorsOrRecording((service, connection) -> {
-                Track.Id trackId = service.startNewTrack();
-
-                Intent newIntent = IntentUtils.newIntent(TrackListActivity.this, TrackRecordingActivity.class);
-                newIntent.putExtra(TrackRecordingActivity.EXTRA_TRACK_ID, trackId);
-                startActivity(newIntent);
-            });
+            // Otrava: warn before recording without GPS
+            if (!confirmGpsOrAsk()) {
+                return;
+            }
+            startRecordingNow();
         });
         viewBinding.trackListFabAction.setOnLongClickListener((view) -> {
             if (!recordingStatus.isRecording()) {
@@ -423,6 +418,50 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
         recordingStatus = status;
         setFloatButton();
         adapter.updateRecordingStatus(recordingStatus);
+    }
+
+    private void startRecordingNow() {
+        // Not Recording -> Recording
+        Log.i(TAG, "Starting recording");
+        updateGpsMenuItem(false, true);
+        startSensorsOrRecording((service, connection) -> {
+            Track.Id trackId = service.startNewTrack();
+
+            Intent newIntent = IntentUtils.newIntent(TrackListActivity.this, TrackRecordingActivity.class);
+            newIntent.putExtra(TrackRecordingActivity.EXTRA_TRACK_ID, trackId);
+            startActivity(newIntent);
+        });
+    }
+
+    /**
+     * Otrava: if GPS is off (system location or "Use GPS" setting), ask first.
+     *
+     * @return true if recording can start right away.
+     */
+    private boolean confirmGpsOrAsk() {
+        android.content.SharedPreferences prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this);
+        String useGpsKey = getString(R.string.otrava_use_gps_key);
+        boolean appGps = prefs.getBoolean(useGpsKey, true);
+        LocationManager lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+        boolean systemGps = lm == null || lm.isProviderEnabled(LocationManager.GPS_PROVIDER);
+        if (appGps && systemGps) {
+            return true;
+        }
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.otrava_gps_off_title)
+                .setMessage(systemGps ? R.string.otrava_gps_off_app : R.string.otrava_gps_off_system)
+                .setNegativeButton(R.string.otrava_gps_off_ok, (d, w) -> startRecordingNow())
+                .setPositiveButton(R.string.otrava_gps_off_enable, (d, w) -> {
+                    prefs.edit().putBoolean(useGpsKey, true).apply();
+                    if (systemGps) {
+                        startRecordingNow();
+                    } else {
+                        // System location can only be switched on by the user; press start again afterwards.
+                        startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS));
+                    }
+                })
+                .show();
+        return false;
     }
 
     private void startSensorsOrRecording(TrackRecordingServiceConnection.Callback callback) {

@@ -38,4 +38,15 @@
     <string name="otrava_use_gps_title" translatable="false">Use GPS</string>
     <string name="otrava_use_gps_summary_on" translatable="false">Position is recorded.</string>
     <string name="otrava_use_gps_summary_off" translatable="false">GPS is off: only sensors (e.g. heart rate) are recorded, no map, no distance.</string>
+
+    <string name="otrava_beep_km_key" translatable="false">otravaBeepKm</string>
+    <string name="otrava_beep_km_title" translatable="false">Beep every X km (0 = off)</string>
+    <string name="otrava_beep_test_key" translatable="false">otravaBeepTest</string>
+    <string name="otrava_beep_test_title" translatable="false">Test beep</string>
+    <string name="otrava_beep_test_summary" translatable="false">pip – pip – piiip; the long beep marks the new kilometre. Plays in the headphones.</string>
+    <string name="otrava_gps_off_title" translatable="false">GPS не включен</string>
+    <string name="otrava_gps_off_system" translatable="false">В телефоне выключено «Местоположение». Трек запишется без карты и дистанции.</string>
+    <string name="otrava_gps_off_app" translatable="false">В настройках выключено «Use GPS». Трек запишется без карты и дистанции.</string>
+    <string name="otrava_gps_off_ok" translatable="false">Да, понятно</string>
+    <string name="otrava_gps_off_enable" translatable="false">Включить GPS</string>
 </resources>

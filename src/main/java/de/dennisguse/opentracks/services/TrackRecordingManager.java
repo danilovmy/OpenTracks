@@ -20,6 +20,7 @@ import de.dennisguse.opentracks.data.models.Distance;
 import de.dennisguse.opentracks.data.models.Track;
 import de.dennisguse.opentracks.data.models.TrackPoint;
 import de.dennisguse.opentracks.otrava.GitHubSink;
+import de.dennisguse.opentracks.otrava.KmBeeper;
 import de.dennisguse.opentracks.otrava.LiveSender;
 import de.dennisguse.opentracks.otrava.OtravaSync;
 import de.dennisguse.opentracks.sensors.sensorData.SensorDataSet;
@@ -54,6 +55,7 @@ public class TrackRecordingManager implements SharedPreferences.OnSharedPreferen
     private TrackStatisticsUpdater trackStatisticsUpdater;
     private LiveSender liveSender;
     private GitHubSink gitHubSink;
+    private KmBeeper kmBeeper;
 
     private TrackPoint lastTrackPoint;
     private TrackPoint lastTrackPointUIWithSpeed;
@@ -83,6 +85,7 @@ public class TrackRecordingManager implements SharedPreferences.OnSharedPreferen
         liveSender = new LiveSender(context, "ot-" + track.getUuid(), null);
         gitHubSink = GitHubSink.create(context, track);
         OtravaSync.recordingTrackId = trackId;
+        kmBeeper = KmBeeper.create(context, currentDistanceM());
 
         onNewTrackPoint(segmentStartTrackPoint);
 
@@ -114,6 +117,7 @@ public class TrackRecordingManager implements SharedPreferences.OnSharedPreferen
         if (gitHubSink != null) gitHubSink.close();
         gitHubSink = GitHubSink.create(context, track);
         OtravaSync.recordingTrackId = trackId;
+        kmBeeper = KmBeeper.create(context, currentDistanceM());
         onNewTrackPoint(trackPointCreator.createSegmentStartManual());
 
         reset();
@@ -135,6 +139,7 @@ public class TrackRecordingManager implements SharedPreferences.OnSharedPreferen
 
         trackId = null;
         OtravaSync.recordingTrackId = null;
+        kmBeeper = null;
         trackStatisticsUpdater = null;
 
         reset();
@@ -281,6 +286,9 @@ public class TrackRecordingManager implements SharedPreferences.OnSharedPreferen
             if (gitHubSink != null) {
                 gitHubSink.send(trackPoint);
             }
+            if (kmBeeper != null) {
+                kmBeeper.onDistance(currentDistanceM());
+            }
             if (trackPoint.hasLocation()) {
                 lastStoredTrackPointWithLocation = lastStoredTrackPoint;
             }
@@ -291,6 +299,14 @@ public class TrackRecordingManager implements SharedPreferences.OnSharedPreferen
              * This is expected to happen extremely rarely (if our listener gets invoked twice at about the same time).
              */
             Log.w(TAG, "SQLiteException", e);
+        }
+    }
+
+    private double currentDistanceM() {
+        try {
+            return trackStatisticsUpdater.getTrackStatistics().getTotalDistance().toM();
+        } catch (RuntimeException e) {
+            return 0;
         }
     }
 

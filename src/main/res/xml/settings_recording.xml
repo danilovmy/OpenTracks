@@ -12,6 +12,19 @@
         android:summaryOn="@string/otrava_use_gps_summary_on"
         android:title="@string/otrava_use_gps_title" />
 
+    <EditTextPreference
+        android:defaultValue="1"
+        android:inputType="numberDecimal"
+        android:key="@string/otrava_beep_km_key"
+        android:title="@string/otrava_beep_km_title"
+        app:useSimpleSummaryProvider="true" />
+
+    <Preference
+        android:key="@string/otrava_beep_test_key"
+        android:persistent="false"
+        android:summary="@string/otrava_beep_test_summary"
+        android:title="@string/otrava_beep_test_title" />
+
     <ListPreference
         android:defaultValue="@string/recording_distance_interval_default"
         android:entryValues="@array/recording_distance_interval_values"

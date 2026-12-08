@@ -37,6 +37,12 @@ public class RecordingSettingsFragment extends PreferenceFragmentCompat {
                             return getString(R.string.settings_recording_max_recording_distance_summary, formatter.formatDistance(distance));
                         }
                 );
+
+        // Otrava: play the kilometre beep to check the headphones
+        findPreference(getString(R.string.otrava_beep_test_key)).setOnPreferenceClickListener(p -> {
+            de.dennisguse.opentracks.otrava.KmBeeper.beep();
+            return true;
+        });
     }
 
     @Override
