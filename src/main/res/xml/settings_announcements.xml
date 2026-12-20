@@ -4,10 +4,34 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:title="@string/settings_announcements_statistics_title">
 
-    <CheckBoxPreference
-        android:defaultValue="@bool/voice_on_device_speaker_default"
-        android:key="@string/voice_on_device_speaker_key"
-        android:title="@string/voice_on_device_speaker_title" />
+    <SeekBarPreference
+        android:defaultValue="90"
+        android:max="100"
+        android:key="@string/otrava_voice_volume_key"
+        android:title="@string/otrava_voice_volume_title"
+        app:min="10"
+        app:seekBarIncrement="10"
+        app:showSeekBarValue="true" />
+
+    <Preference
+        android:key="@string/otrava_beep_test_key"
+        android:persistent="false"
+        android:summary="@string/otrava_beep_test_summary"
+        android:title="@string/otrava_beep_test_title" />
+
+    <SwitchPreferenceCompat
+        android:defaultValue="true"
+        android:key="@string/otrava_beep_enabled_key"
+        android:summary="@string/otrava_beep_enabled_summary"
+        android:title="@string/otrava_beep_enabled_title" />
+
+    <EditTextPreference
+        android:defaultValue="1"
+        android:dependency="@string/otrava_beep_enabled_key"
+        android:inputType="numberDecimal"
+        android:key="@string/otrava_beep_km_key"
+        android:title="@string/otrava_beep_km_title"
+        app:useSimpleSummaryProvider="true" />
 
     <ListPreference
         android:defaultValue="@string/voice_speed_rate_default"

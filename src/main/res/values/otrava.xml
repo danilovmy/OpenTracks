@@ -39,11 +39,16 @@
     <string name="otrava_use_gps_summary_on" translatable="false">Position is recorded.</string>
     <string name="otrava_use_gps_summary_off" translatable="false">GPS is off: only sensors (e.g. heart rate) are recorded, no map, no distance.</string>
 
+    <string name="otrava_voice_volume_key" translatable="false">otravaVoiceVolume</string>
+    <string name="otrava_voice_volume_title" translatable="false">Громкость оповещений (пип и голос)</string>
+    <string name="otrava_beep_enabled_key" translatable="false">otravaBeepEnabled</string>
+    <string name="otrava_beep_enabled_title" translatable="false">Пип каждые X км</string>
+    <string name="otrava_beep_enabled_summary" translatable="false">«пип – пип – пиип» на каждой отметке; голосовое оповещение, если оно на ту же отметку, звучит сразу после</string>
     <string name="otrava_beep_km_key" translatable="false">otravaBeepKm</string>
-    <string name="otrava_beep_km_title" translatable="false">Beep every X km (0 = off)</string>
+    <string name="otrava_beep_km_title" translatable="false">Пип: каждые X км</string>
     <string name="otrava_beep_test_key" translatable="false">otravaBeepTest</string>
-    <string name="otrava_beep_test_title" translatable="false">Test beep</string>
-    <string name="otrava_beep_test_summary" translatable="false">pip – pip – piip: the same soft tone, the third a bit longer and louder. Plays in the headphones. Changes apply at once, also during a recording.</string>
+    <string name="otrava_beep_test_title" translatable="false">Проверить оповещения</string>
+    <string name="otrava_beep_test_summary" translatable="false">Пип (если включён), затем пример голосового оповещения с выбранными пунктами — с текущей громкостью и скоростью. Музыка/радио на это время приглушается.</string>
     <string name="otrava_gps_off_title" translatable="false">GPS не включен</string>
     <string name="otrava_gps_off_system" translatable="false">В телефоне выключено «Местоположение». Трек запишется без карты и дистанции.</string>
     <string name="otrava_gps_off_app" translatable="false">В настройках выключено «Use GPS». Трек запишется без карты и дистанции.</string>

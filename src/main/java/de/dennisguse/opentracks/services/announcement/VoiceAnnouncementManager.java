@@ -17,13 +17,14 @@ package de.dennisguse.opentracks.services.announcement;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Spannable;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
-import androidx.mediarouter.media.MediaRouter;
 
 import java.time.Duration;
 
@@ -33,6 +34,7 @@ import de.dennisguse.opentracks.data.TrackPointIterator;
 import de.dennisguse.opentracks.data.models.Distance;
 import de.dennisguse.opentracks.data.models.Track;
 import de.dennisguse.opentracks.data.models.TrackPoint;
+import de.dennisguse.opentracks.otrava.KmBeeper;
 import de.dennisguse.opentracks.sensors.sensorData.SensorDataSet;
 import de.dennisguse.opentracks.settings.PreferencesUtils;
 import de.dennisguse.opentracks.stats.SensorStatistics;
@@ -51,6 +53,10 @@ public class VoiceAnnouncementManager implements SharedPreferences.OnSharedPrefe
     private final Context context;
 
     private TTSManager voiceAnnouncement;
+
+    // Otrava: "pip – pip – piip" every X km, same rules as the voice (ducks the music)
+    private KmBeeper kmBeeper;
+    private final Handler handler = new Handler(Looper.getMainLooper());
 
     private TrackStatistics trackStatistics;
 
@@ -81,6 +87,7 @@ public class VoiceAnnouncementManager implements SharedPreferences.OnSharedPrefe
     public void start(@Nullable TrackStatistics trackStatistics) {
         voiceAnnouncement = new TTSManager(context);
         voiceAnnouncement.start();
+        kmBeeper = KmBeeper.create(context, trackStatistics == null ? 0 : trackStatistics.getTotalDistance().toM());
         update(trackStatistics);
     }
 
@@ -96,13 +103,7 @@ public class VoiceAnnouncementManager implements SharedPreferences.OnSharedPrefe
             return true;
         }
 
-        if (!PreferencesUtils.shouldVoiceAnnouncementOnDeviceSpeaker()
-                && MediaRouter.getInstance(context)
-                .getSelectedRoute()
-                .isDeviceSpeaker()) {
-            Log.i(TAG, "No voice announcement on device speaker.");
-            return true;
-        }
+        // Otrava: no "Use the device's speaker" switch: headphones if connected, otherwise the phone speaker.
 
         return false;
     }
@@ -120,7 +121,12 @@ public class VoiceAnnouncementManager implements SharedPreferences.OnSharedPrefe
     }
 
     public void announceStatisticsIfNeeded(@NonNull Track track, @NonNull SensorDataSet sensorDataSet) {
-        if (shouldNotAnnounce()) {
+        boolean silent = shouldNotAnnounce();
+        boolean beeped = false;
+        if (kmBeeper != null && track.getTrackStatistics() != null) {
+            beeped = kmBeeper.onDistance(track.getTrackStatistics().getTotalDistance().toM(), !silent);
+        }
+        if (silent) {
             return;
         }
 
@@ -136,7 +142,15 @@ public class VoiceAnnouncementManager implements SharedPreferences.OnSharedPrefe
         }
 
         if (announce) {
-            voiceAnnouncement.speak(createAnnouncement(track, sensorDataSet));
+            Spannable text = createAnnouncement(track, sensorDataSet);
+            if (beeped) {
+                // Otrava: first "pip – pip – piip", then the voice
+                handler.postDelayed(() -> {
+                    if (voiceAnnouncement != null) voiceAnnouncement.speak(text);
+                }, KmBeeper.DURATION_MS + 300);
+            } else {
+                voiceAnnouncement.speak(text);
+            }
         }
     }
 
@@ -164,6 +178,7 @@ public class VoiceAnnouncementManager implements SharedPreferences.OnSharedPrefe
             voiceAnnouncement.stop();
             voiceAnnouncement = null;
         }
+        kmBeeper = null;
     }
 
     public void setFrequency(Duration frequency) {

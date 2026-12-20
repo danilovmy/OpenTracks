@@ -20,6 +20,7 @@ import android.content.Context;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
+import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.util.Log;
@@ -138,6 +139,8 @@ public class TTSManager {
                 Log.w(TAG, "MediaPlayer for ttsFallback was not created.");
             } else {
                 Log.i(TAG, "TTS not ready/available, just generating a tone.");
+                float v = de.dennisguse.opentracks.otrava.KmBeeper.volume(context);
+                ttsFallback.setVolume(v, v);
                 ttsFallback.seekTo(0);
                 ttsFallback.start();
             }
@@ -146,7 +149,10 @@ public class TTSManager {
 
         if (announcement.length() > 0) {
             // We don't care about the utterance id. It is supplied here to force onUtteranceCompleted to be called.
-            tts.speak(announcement, TextToSpeech.QUEUE_FLUSH, null, "not used");
+            // Otrava: "Announcement volume" slider
+            Bundle params = new Bundle();
+            params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, de.dennisguse.opentracks.otrava.KmBeeper.volume(context));
+            tts.speak(announcement, TextToSpeech.QUEUE_FLUSH, params, "not used");
         }
     }
 

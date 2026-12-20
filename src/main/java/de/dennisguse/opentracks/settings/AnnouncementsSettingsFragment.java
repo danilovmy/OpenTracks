@@ -12,6 +12,12 @@ public class AnnouncementsSettingsFragment extends PreferenceFragmentCompat {
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         addPreferencesFromResource(R.xml.settings_announcements);
+
+        // Otrava: pip + sample voice announcement, with the current volume
+        findPreference(getString(R.string.otrava_beep_test_key)).setOnPreferenceClickListener(p -> {
+            de.dennisguse.opentracks.otrava.AnnounceTest.run(requireContext());
+            return true;
+        });
     }
 
     @Override

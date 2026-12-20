@@ -72,6 +72,15 @@ Settings -> Public API:
   Token: GitHub -> Settings -> Developer settings -> Fine-grained tokens -> only this repository -> *Contents: Read and write*.
 - **Otrava sync -> Sync saved tracks now**: uploads saved and imported tracks that are missing on the server and/or in the GitHub repo (whatever is enabled). The track being recorded is skipped. Server needs the `check`/`replace` support of `server.js` from 2026-12-07.
 
+Settings -> Voice announcements (Sprachansagen):
+
+- **Announcement volume (pip and voice)**: one slider for the pip and the voice (10–100 %, default 90; share of the media volume).
+- **Test announcements**: plays the pip (if on) and then a sample voice announcement (1 km in 5:30) with the items switched on, at the current volume and speech rate.
+- **Pip every X km** (switch) + **every X km**: "pip – pip – piip", the third one a bit longer and louder. Changes apply at once, also during a recording. If a voice announcement falls on the same mark, the voice follows right after the pip. Music/radio is ducked while pip and voice play.
+- The OpenTracks switch **"Use the device's speaker" was removed**: sound always goes to the headphones if connected, otherwise to the phone speaker.
+- The rest is OpenTracks: speech rate, idle announcement, how often (every N minutes / every N km) and which items to say (time, distance, moving time, average pace/speed, current/average heart rate, lap pace/heart rate/power).
+- The voice needs a text-to-speech engine on the phone; without one only a short tone is played instead of the voice.
+
 ### GitHub data layout (branch `data`)
 
 | File | Content |
